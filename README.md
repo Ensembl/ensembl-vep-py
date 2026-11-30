@@ -18,22 +18,35 @@ Full documentation is available at: https://ensembl.github.io/ensembl-vep-py/
 
 ### From PyPI
 
+Using [pipx](https://pipx.pypa.io/stable/index.html)
+
 ```bash
-pip install ensembl-vep
+pipx install ensembl-vep
+vep --help
 ```
 
-Or alternatively, using uv (recommended)
+Or alternatively, using [uv](https://docs.astral.sh/uv/). Installing this way, all commands will need to be prefixed with `uv run`.
 
 ```bash
 uv pip install ensembl-vep
+uv run vep --help
 ```
+
+Or using pip.
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install ensembl-vep
+vep --help
+```
+You will need to activate the virtual environment with `source .venv/bin/activate` for every new session.
 
 ### Using source
 
 #### Requirements
 
 - Git
-- uv (https://github.com/Ensembl/uv)
+- uv (https://docs.astral.sh/uv/)
 - a Rust toolchain, including Cargo.
 
 uv installs Python 3.12 when it is not already available. Rust and Cargo are required because the source distribution includes a native Rust extension.
@@ -66,7 +79,7 @@ For more details, see the [Download and install](https://ensembl.github.io/ensem
 Run Ensembl VEP with the example VCF, GTF and FASTA files:
 
 ```bash
-uv run vep run \
+vep run \
   --input_file examples/homo_sapiens/homo_sapiens_GRCh38.vcf \
   --gtf examples/homo_sapiens/genes.gtf.bgz \
   --fasta examples/homo_sapiens/unmasked.fa.bgz \
