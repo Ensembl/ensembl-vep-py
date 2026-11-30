@@ -2,7 +2,7 @@
 
 ## PyPI
 
-Ensembl VEP is published on PyPI as [`ensembl-vep`](https://pypi.org/project/ensembl-vep) and requires Python 3.12 or later. 
+Ensembl VEP is published on PyPI as [`ensembl-vep`](https://pypi.org/project/ensembl-vep) and requires Python 3.12 or later.
 
 ### pipx
 
@@ -13,7 +13,7 @@ pipx install ensembl-vep
 vep --help
 ```
 
-### uv 
+### uv
 Or, using uv (see [Install uv](#install-uv)):
 
 ```bash
@@ -43,7 +43,7 @@ vep --help
 ```
 You will need to activate the virtual environment with `source .venv/bin/activate` for every new session.
 
-To install globally with pip. 
+To install globally with pip.
 ```bash
 pip install ensembl-vep
 vep --help
