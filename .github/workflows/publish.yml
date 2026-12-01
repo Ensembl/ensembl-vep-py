@@ -29,9 +29,31 @@ env:
   PYTHON_VERSION: "3.12"
 
 jobs:
+  classify_release:
+    runs-on: ubuntu-latest
+    outputs:
+      major_or_minor: ${{ steps.classify.outputs.major_or_minor }}
+    steps:
+      - id: classify
+        shell: bash
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        # parse the version number and capture patch release number
+        # matches version like v0.1.0a1/b1/rc1 and v1.2.3
+        run: |
+          if [[ "$TAG" =~ ^v?[0-9]+\.[0-9]+\.([0-9]+)((a|b|rc)[0-9]+)?$ ]]; then
+            patch=${BASH_REMATCH[1]}
+            if (( 10#$patch == 0 )); then
+              echo "major_or_minor=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+          echo "major_or_minor=false" >> "$GITHUB_OUTPUT"
+
   docs:
     name: Deploy documentation to GitHub Pages
-    if: github.event_name == 'release'
+    needs: classify_release
+    if: ${{ needs.classify_release.outputs.major_or_minor == 'true' }}
     uses: ./.github/workflows/docs.yml
     permissions:
       contents: write
