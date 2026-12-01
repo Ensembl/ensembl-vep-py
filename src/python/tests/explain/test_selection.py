@@ -165,8 +165,8 @@ class TestPairing:
     def test_it_pairs_variants_with_transcripts_in_range(self, sources: _Sources) -> None:
         """Both the variant inside a transcript and the one only within its flank pair with it."""
         by_name = dict(sources.paired())
-        assert by_name["rs_inside"].feature.stable_id == "transcript:ENST001"
-        assert by_name["rs_flank"].feature.stable_id == "transcript:ENST001"
+        assert by_name["rs_inside"].feature.stable_id == "ENST001"
+        assert by_name["rs_flank"].feature.stable_id == "ENST001"
 
     def test_a_variant_beyond_every_transcript_pairs_with_nothing(self, sources: _Sources) -> None:
         """rs_far sits past ENST001's flank and short of ENST002's, so it yields no overlap."""
@@ -174,7 +174,7 @@ class TestPairing:
 
     def test_regions_do_not_cross(self, sources: _Sources) -> None:
         """The chr2 variant pairs only with the chr2 transcript."""
-        assert dict(sources.paired())["rs_chr2"].feature.stable_id == "transcript:ENST003"
+        assert dict(sources.paired())["rs_chr2"].feature.stable_id == "ENST003"
 
     def test_a_variant_without_an_id_is_named_by_locus(self, sources: _Sources) -> None:
         """The locus name is the same shape VariantSelector.parse reads."""
@@ -219,7 +219,7 @@ class TestFinding:
         """A VCF ID is a name like any other."""
         found = sources.found(name="rs_inside")
         assert [name for name, _overlap in found] == ["rs_inside"]
-        assert found[0][1].feature.stable_id == "transcript:ENST001"
+        assert found[0][1].feature.stable_id == "ENST001"
 
     def test_an_id_selects_the_first_alternate_allele(self, sources: _Sources) -> None:
         """CHR:POS:ID names a record, and its first alternate allele is the default."""
@@ -253,7 +253,7 @@ class TestFinding:
         name, overlap = sources.found(variant="chr1:1500:A>C")[0]
 
         assert name == "rs_inside"
-        assert overlap.feature.stable_id == "transcript:ENST001"
+        assert overlap.feature.stable_id == "ENST001"
 
     def test_an_unindexed_input_is_read_only_up_to_the_first_match(
         self, sources: _Sources, monkeypatch: pytest.MonkeyPatch
@@ -301,7 +301,7 @@ class TestFinding:
         """Without an index the transcripts are streamed, and only the variant's window is kept."""
         monkeypatch.setattr(GFF3TranscriptSource, "get_features_by_region", _unindexed)
 
-        assert sources.found(variant="chr1:1500:A>C")[0][1].feature.stable_id == "transcript:ENST001"
+        assert sources.found(variant="chr1:1500:A>C")[0][1].feature.stable_id == "ENST001"
 
     def test_an_indexed_transcript_file_is_queried_for_the_flank_window(
         self, sources: _Sources, monkeypatch: pytest.MonkeyPatch
@@ -319,7 +319,7 @@ class TestFinding:
         monkeypatch.setattr(GFF3TranscriptSource, "get_features_by_region", query)
         monkeypatch.setattr(GFF3TranscriptSource, "iter_features_by_region", _refuse)
 
-        assert sources.found(variant="chr1:1500:A>C")[0][1].feature.stable_id == "transcript:ENST001"
+        assert sources.found(variant="chr1:1500:A>C")[0][1].feature.stable_id == "ENST001"
         assert queried == [("chr1", 1, 1500 + DEFAULT_FLANK)]
 
     def test_a_name_not_in_the_file_finds_nothing(self, sources: _Sources) -> None:
@@ -352,18 +352,21 @@ class TestFinding:
 class TestFeatureSelector:
     """Naming a transcript with or without the type prefix a GFF3 gives it."""
 
-    def test_either_spelling_names_the_same_feature(self) -> None:
-        """The GFF3 id is ``transcript:ENST001``; a caller typing ``ENST001`` means the same one."""
-        feature = Transcript(start=1, end=10, strand=Strand.FORWARD, stable_id="transcript:ENST001")
+    @pytest.mark.parametrize("stable_id", ["ENST001", "transcript:ENST001"])
+    def test_either_spelling_names_the_same_feature(self, stable_id: str) -> None:
+        """The GFF3 id is ``transcript:ENST001`` and the reader strips it to ``ENST001``; a caller
+        typing either spelling means the same one, whichever spelling the feature carries."""
+        feature = Transcript(start=1, end=10, strand=Strand.FORWARD, stable_id=stable_id)
 
         assert FeatureSelector.parse("ENST001").matches(feature)
         assert FeatureSelector.parse("transcript:ENST001").matches(feature)
 
     def test_another_feature_is_not_named(self) -> None:
         """A prefix match is not a match: the id after the prefix has to be the same one."""
-        feature = Transcript(start=1, end=10, strand=Strand.FORWARD, stable_id="transcript:ENST001")
+        feature = Transcript(start=1, end=10, strand=Strand.FORWARD, stable_id="ENST001")
 
         assert not FeatureSelector.parse("ENST002").matches(feature)
+        assert not FeatureSelector.parse("transcript:ENST002").matches(feature)
         assert not FeatureSelector.parse("ENST00").matches(feature)
 
     def test_an_empty_selector_is_rejected(self) -> None:

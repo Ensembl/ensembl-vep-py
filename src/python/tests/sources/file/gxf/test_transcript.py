@@ -398,8 +398,8 @@ class TestCompleteRegionFeatures:
         transcripts = source.get_features_by_region(seq_region_name="chr1", start=1500, end=1600)
 
         assert [transcript.stable_id for transcript in transcripts] == [
-            "transcript:ENST001",
-            "transcript:ENST002",
+            "ENST001",
+            "ENST002",
         ]
         assert stage_two_calls == [(1000, 5000)]
 
@@ -531,7 +531,7 @@ class TestBuildTranscriptFromRecordGroup:
 
         transcript = source._build_transcript_from_record_group(group)  # pylint: disable=protected-access
 
-        assert transcript.stable_id == "transcript:ENST001"
+        assert transcript.stable_id == "ENST001"
         assert transcript.slice is not None
         assert transcript.slice.end == 9000
         assert len(transcript.spliced_exons) == 2
@@ -692,14 +692,12 @@ class TestBuilderFastPath:
 
         reference_slice = source.slice_cache.get_slice("chr1", sequence_source)
         reference = Transcript(
-            stable_id="transcript:ENST001", start=1000, end=5000, strand=Strand.FORWARD, slice=reference_slice
+            stable_id="ENST001", start=1000, end=5000, strand=Strand.FORWARD, slice=reference_slice
         )
         # Ordinary attribute assignment: goes through spliced_exons' on_setattr hook.
         reference.biotype = "protein_coding"
         reference.spliced_exons = [
-            Exon(
-                stable_id="exon:ENSE001", start=1000, end=2000, strand=Strand.FORWARD, slice=reference_slice
-            ),
+            Exon(stable_id="ENSE001", start=1000, end=2000, strand=Strand.FORWARD, slice=reference_slice),
             Exon(
                 stable_id="exon:ENSE002", start=3000, end=5000, strand=Strand.FORWARD, slice=reference_slice
             ),
@@ -782,7 +780,7 @@ class TestCandidateFiltering:
 
         transcripts = source.get_features_by_region(seq_region_name="chr1", start=1500, end=1600)
 
-        assert [transcript.stable_id for transcript in transcripts] == ["transcript:ENST001"]
+        assert [transcript.stable_id for transcript in transcripts] == ["ENST001"]
         assert build_calls == ["transcript:ENST001"]
 
     def test_gene_transcripts_lists_only_kept_transcripts(self, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -925,7 +923,9 @@ class TestTranscriptPoolReuse:
         (transcript,) = source.get_features_by_region(seq_region_name="chr1", start=1500, end=1600)
 
         assert pool.miss_count == 1
-        assert pool.get(("chr1", transcript.stable_id, transcript.start, transcript.end)) is transcript
+        # Pooled under the record id as written, not the prefix-stripped stable id.
+        assert transcript.stable_id == "ENST001"
+        assert pool.get(("chr1", "transcript:ENST001", transcript.start, transcript.end)) is transcript
 
     def test_disabled_pool_behaves_like_no_pool(self, monkeypatch: pytest.MonkeyPatch) -> None:
         """``max_bytes <= 0`` disables reuse even when a pool instance is configured."""
@@ -996,7 +996,7 @@ class TestTranscriptPoolReuse:
 
         transcripts = source.get_features_by_region(seq_region_name="chr1", start=1500, end=1600)
 
-        assert [transcript.stable_id for transcript in transcripts] == ["transcript:ENST001"]
+        assert [transcript.stable_id for transcript in transcripts] == ["ENST001"]
         assert len(pool) == 0
 
     def test_result_order_matches_stage_one_regardless_of_build_order(
@@ -1039,8 +1039,8 @@ class TestTranscriptPoolReuse:
         transcripts = source.get_features_by_region(seq_region_name="chr1", start=1000, end=5000)
 
         assert [transcript.stable_id for transcript in transcripts] == [
-            "transcript:ENST001",
-            "transcript:ENST002",
+            "ENST001",
+            "ENST002",
         ]
         assert transcripts[1] is enst002
 
@@ -1071,7 +1071,7 @@ class TestTranscriptPoolReuse:
         )
         # pylint: disable-next=protected-access
         (cached,) = source._build_transcripts(records, gene_records={}, gene_cache={})
-        pool.put(("chr1", cached.stable_id, cached.start, cached.end), cached)
+        pool.put(("chr1", "transcript:ENST001", cached.start, cached.end), cached)
         candidates = {
             "transcript:ENST001": (cached.start, cached.end),
             "transcript:ENST002": (2000, 6000),
@@ -1344,6 +1344,6 @@ class TestStreamingIteration:
 
         transcripts = list(source.iter_all_features())
 
-        assert [transcript.stable_id for transcript in transcripts] == ["transcript:ORPHAN"]
+        assert [transcript.stable_id for transcript in transcripts] == ["ORPHAN"]
         assert transcripts[0].gene is None
         assert [(exon.start, exon.end) for exon in transcripts[0].spliced_exons] == [(1000, 2000)]
