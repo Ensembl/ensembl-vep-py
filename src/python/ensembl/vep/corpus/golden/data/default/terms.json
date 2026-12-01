@@ -9,17 +9,17 @@
   "annotator": "consequence.linear",
   "catalogue": "9776dd58b04a68a5",
   "terms": {
-    "GOLDT1::gold_boundary": [
+    "transcript:GOLDT1::gold_boundary": [
       "missense_variant",
       "splice_region_variant"
     ],
-    "GOLDT1::gold_coding": [
+    "transcript:GOLDT1::gold_coding": [
       "5_prime_UTR_variant"
     ],
-    "GOLDT1::gold_downstream": [
+    "transcript:GOLDT1::gold_downstream": [
       "downstream_gene_variant"
     ],
-    "GOLDT1::gold_intron": [
+    "transcript:GOLDT1::gold_intron": [
       "splice_polypyrimidine_tract_variant",
       "intron_variant"
     ]
