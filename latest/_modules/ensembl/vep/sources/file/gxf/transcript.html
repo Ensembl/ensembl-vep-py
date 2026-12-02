@@ -50,7 +50,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://ensembl.github.io/ensembl-vep-py/switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'v0.1.02a1';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'v0.2.0a1';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -63,7 +63,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="" />
-    <meta name="docbuild:last-update" content="Nov 18, 2026"/>
+    <meta name="docbuild:last-update" content="Dec 02, 2026"/>
   
     
     <script src="../../../../../../_static/searchtools.js"></script>
@@ -497,6 +497,7 @@
     <span class="n">Strand</span><span class="p">,</span>
     <span class="n">format_region_string</span><span class="p">,</span>
     <span class="n">parse_region_string</span><span class="p">,</span>
+    <span class="n">strip_gxf_id_prefix</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">ensembl.vep.models.genic</span><span class="w"> </span><span class="kn">import</span> <span class="n">Exon</span><span class="p">,</span> <span class="n">Gene</span><span class="p">,</span> <span class="n">Transcript</span><span class="p">,</span> <span class="n">Translation</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">ensembl.vep.models.sequence</span><span class="w"> </span><span class="kn">import</span> <span class="n">CoordSystem</span><span class="p">,</span> <span class="n">Slice</span>
@@ -893,14 +894,17 @@
             <span class="bp">self</span><span class="o">.</span><span class="n">_disable_pool_for_duplicate_id</span><span class="p">(</span><span class="n">resurfaced_id</span><span class="p">)</span>
             <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_build_candidates</span><span class="p">(</span><span class="n">seq_region_name</span><span class="p">,</span> <span class="n">candidates</span><span class="p">)</span>
 
-        <span class="n">built</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_build_transcripts</span><span class="p">(</span>
-            <span class="n">complete_records</span><span class="p">,</span> <span class="n">gene_records</span><span class="o">=</span><span class="p">{},</span> <span class="n">gene_cache</span><span class="o">=</span><span class="p">{},</span> <span class="n">candidate_ids</span><span class="o">=</span><span class="n">missing</span>
-        <span class="p">)</span>
+        <span class="c1"># We cannot call _build_transcripts here because we need the raw record id.</span>
+        <span class="c1"># The pool is keyed by the raw record id, not ``stable_id`` as stable_id has</span>
+        <span class="c1"># its type prefix stripped, and the candidates and pool lookups above use the</span>
+        <span class="c1"># raw record id.</span>
+        <span class="n">groups</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_group_records</span><span class="p">(</span><span class="n">complete_records</span><span class="p">,</span> <span class="n">candidate_ids</span><span class="o">=</span><span class="n">missing</span><span class="p">)</span>
+        <span class="n">built</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_groups_to_features_with_context</span><span class="p">(</span><span class="n">groups</span><span class="p">,</span> <span class="n">gene_records</span><span class="o">=</span><span class="p">{},</span> <span class="n">gene_cache</span><span class="o">=</span><span class="p">{})</span>
         <span class="n">built_by_id</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Transcript</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
-        <span class="k">for</span> <span class="n">transcript</span> <span class="ow">in</span> <span class="n">built</span><span class="p">:</span>
-            <span class="n">built_by_id</span><span class="p">[</span><span class="n">transcript</span><span class="o">.</span><span class="n">stable_id</span><span class="p">]</span> <span class="o">=</span> <span class="n">transcript</span>
+        <span class="k">for</span> <span class="n">group</span><span class="p">,</span> <span class="n">transcript</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">groups</span><span class="p">,</span> <span class="n">built</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+            <span class="n">built_by_id</span><span class="p">[</span><span class="n">group</span><span class="o">.</span><span class="n">transcript_id</span><span class="p">]</span> <span class="o">=</span> <span class="n">transcript</span>
             <span class="n">pool</span><span class="o">.</span><span class="n">put</span><span class="p">(</span>
-                <span class="p">(</span><span class="n">seq_region_name</span><span class="p">,</span> <span class="n">transcript</span><span class="o">.</span><span class="n">stable_id</span><span class="p">,</span> <span class="n">transcript</span><span class="o">.</span><span class="n">start</span><span class="p">,</span> <span class="n">transcript</span><span class="o">.</span><span class="n">end</span><span class="p">),</span>
+                <span class="p">(</span><span class="n">seq_region_name</span><span class="p">,</span> <span class="n">group</span><span class="o">.</span><span class="n">transcript_id</span><span class="p">,</span> <span class="n">transcript</span><span class="o">.</span><span class="n">start</span><span class="p">,</span> <span class="n">transcript</span><span class="o">.</span><span class="n">end</span><span class="p">),</span>
                 <span class="n">transcript</span><span class="p">,</span>
             <span class="p">)</span>
 
@@ -1366,7 +1370,7 @@
         <span class="n">genomic_slice</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">slice_cache</span><span class="o">.</span><span class="n">get_slice</span><span class="p">(</span><span class="n">seq_region_name</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">sequence_source</span><span class="p">)</span>
 
         <span class="n">transcript</span> <span class="o">=</span> <span class="n">Transcript</span><span class="p">(</span>
-            <span class="n">stable_id</span><span class="o">=</span><span class="n">group</span><span class="o">.</span><span class="n">transcript_id</span><span class="p">,</span>
+            <span class="n">stable_id</span><span class="o">=</span><span class="n">strip_gxf_id_prefix</span><span class="p">(</span><span class="n">group</span><span class="o">.</span><span class="n">transcript_id</span><span class="p">),</span>
             <span class="n">start</span><span class="o">=</span><span class="n">transcript_record</span><span class="o">.</span><span class="n">start</span><span class="p">,</span>
             <span class="n">end</span><span class="o">=</span><span class="n">transcript_record</span><span class="o">.</span><span class="n">end</span><span class="p">,</span>
             <span class="n">strand</span><span class="o">=</span><span class="n">strand</span><span class="p">,</span>
@@ -1422,7 +1426,7 @@
         <span class="n">ordered_cds_records</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">cds_records</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">record</span><span class="p">:</span> <span class="n">record</span><span class="o">.</span><span class="n">start</span><span class="p">,</span> <span class="n">reverse</span><span class="o">=</span><span class="n">reverse</span><span class="p">)</span>
         <span class="n">exons</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Exon</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="k">for</span> <span class="n">exon_record</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">exon_records</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">record</span><span class="p">:</span> <span class="n">record</span><span class="o">.</span><span class="n">start</span><span class="p">,</span> <span class="n">reverse</span><span class="o">=</span><span class="n">reverse</span><span class="p">):</span>
-            <span class="n">stable_id</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_record_id</span><span class="p">(</span><span class="n">exon_record</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">""</span>
+            <span class="n">stable_id</span> <span class="o">=</span> <span class="n">strip_gxf_id_prefix</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">get_record_id</span><span class="p">(</span><span class="n">exon_record</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">)</span>
             <span class="n">exon</span> <span class="o">=</span> <span class="n">Exon</span><span class="p">(</span>
                 <span class="n">stable_id</span><span class="o">=</span><span class="n">stable_id</span><span class="p">,</span>
                 <span class="n">start</span><span class="o">=</span><span class="n">exon_record</span><span class="o">.</span><span class="n">start</span><span class="p">,</span>
@@ -1476,7 +1480,7 @@
         <span class="k">else</span><span class="p">:</span>
             <span class="n">start</span> <span class="o">=</span> <span class="n">transcript</span><span class="o">.</span><span class="n">end</span> <span class="o">-</span> <span class="n">cds_end</span> <span class="o">+</span> <span class="mi">1</span>
             <span class="n">end</span> <span class="o">=</span> <span class="n">transcript</span><span class="o">.</span><span class="n">end</span> <span class="o">-</span> <span class="n">cds_start</span> <span class="o">+</span> <span class="mi">1</span>
-        <span class="n">stable_id</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">stable_id</span> <span class="o">=</span> <span class="n">strip_gxf_id_prefix</span><span class="p">(</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_first_attr</span><span class="p">(</span><span class="n">cds_records</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="s2">"protein_id"</span><span class="p">)</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">_first_attr</span><span class="p">(</span><span class="n">cds_records</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="s2">"ID"</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">""</span>
         <span class="p">)</span>
         <span class="k">return</span> <span class="n">Translation</span><span class="p">(</span><span class="n">start</span><span class="o">=</span><span class="n">start</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="n">end</span><span class="p">,</span> <span class="n">stable_id</span><span class="o">=</span><span class="n">stable_id</span><span class="p">)</span>
@@ -1492,7 +1496,7 @@
 <span class="sd">        """</span>
 
         <span class="n">strand</span> <span class="o">=</span> <span class="n">STRAND_SYMBOL_TO_ENUM</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">gene_record</span><span class="o">.</span><span class="n">strand_symbol</span><span class="p">,</span> <span class="n">Strand</span><span class="o">.</span><span class="n">UNKNOWN</span><span class="p">)</span>
-        <span class="n">stable_id</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_record_id</span><span class="p">(</span><span class="n">gene_record</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">""</span>
+        <span class="n">stable_id</span> <span class="o">=</span> <span class="n">strip_gxf_id_prefix</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">get_record_id</span><span class="p">(</span><span class="n">gene_record</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">)</span>
         <span class="n">seq_region_name</span> <span class="o">=</span> <span class="n">gene_record</span><span class="o">.</span><span class="n">seqid</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">reference_region_resolver</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">seq_region_name</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">reference_region_resolver</span><span class="o">.</span><span class="n">resolve</span><span class="p">(</span><span class="n">seq_region_name</span><span class="p">)</span>

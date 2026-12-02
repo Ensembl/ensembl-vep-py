@@ -50,7 +50,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://ensembl.github.io/ensembl-vep-py/switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'v0.1.02a1';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'v0.2.0a1';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -63,7 +63,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="" />
-    <meta name="docbuild:last-update" content="Nov 18, 2026"/>
+    <meta name="docbuild:last-update" content="Dec 02, 2026"/>
   
     
     <script src="../../../../_static/searchtools.js"></script>
@@ -489,6 +489,7 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">ensembl.vep.buffer</span><span class="w"> </span><span class="kn">import</span> <span class="n">FixedSizeInputBuffer</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">ensembl.vep.common.constants</span><span class="w"> </span><span class="kn">import</span> <span class="n">EMPTY_ALLELE</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">ensembl.vep.common.methods</span><span class="w"> </span><span class="kn">import</span> <span class="n">strip_gxf_id_prefix</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">ensembl.vep.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">Config</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">ensembl.vep.corpus.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">Corpus</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">ensembl.vep.corpus.registry</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_corpus</span>
@@ -656,8 +657,8 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">FeatureSelector</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Feature selector using a stable identifier and optional GFF3 type prefix.</span>
 
-<span class="sd">    A GFF3 spells a transcript's id ``transcript:ENST00000775241`` and the reader keeps it, while a</span>
-<span class="sd">    caller naturally types ``ENST00000775241``; both name the same feature.</span>
+<span class="sd">    A GFF3 spells a transcript's id ``transcript:ENST00000775241`` and the reader strips the prefix,</span>
+<span class="sd">    while a caller may type either spelling; both name the same feature.</span>
 
 <span class="sd">    Attributes:</span>
 <span class="sd">        stable_id (str): The stable id the caller typed, either spelling.</span>
@@ -692,7 +693,7 @@
 
 <span class="sd">        A prefix match is not a match: the id after the prefix has to be the same one.</span>
 <span class="sd">        """</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">stable_id</span> <span class="ow">in</span> <span class="p">(</span><span class="n">feature</span><span class="o">.</span><span class="n">stable_id</span><span class="p">,</span> <span class="n">feature</span><span class="o">.</span><span class="n">stable_id</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">":"</span><span class="p">,</span> <span class="mi">1</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span></div>
+        <span class="k">return</span> <span class="n">strip_gxf_id_prefix</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">stable_id</span><span class="p">)</span> <span class="o">==</span> <span class="n">strip_gxf_id_prefix</span><span class="p">(</span><span class="n">feature</span><span class="o">.</span><span class="n">stable_id</span><span class="p">)</span></div>
 </div>
 
 

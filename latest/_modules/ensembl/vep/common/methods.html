@@ -50,7 +50,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://ensembl.github.io/ensembl-vep-py/switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'v0.1.02a1';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'v0.2.0a1';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -63,7 +63,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="" />
-    <meta name="docbuild:last-update" content="Nov 18, 2026"/>
+    <meta name="docbuild:last-update" content="Dec 02, 2026"/>
   
     
     <script src="../../../../_static/searchtools.js"></script>
@@ -923,6 +923,28 @@
     <span class="k">if</span> <span class="n">start</span> <span class="o">==</span> <span class="n">end</span><span class="p">:</span>
         <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="n">start</span><span class="p">)</span>
     <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">start</span><span class="si">}</span><span class="s2">-</span><span class="si">{</span><span class="n">end</span><span class="si">}</span><span class="s2">"</span></div>
+
+
+
+<span class="c1"># The feature-type prefix Ensembl GFF3 puts on its IDs (``ID=transcript:ENST...``). VEP strips</span>
+<span class="c1"># ``gene:``/``transcript:`` from the IDs it reports (``BaseGXF::_create_transcript``); ``exon:`` and</span>
+<span class="c1"># ``CDS:`` are stripped too, since they reach the exon and translation stable IDs the same way.</span>
+<span class="n">_GXF_ID_PREFIX</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"^(?:gene|transcript|exon|cds):"</span><span class="p">,</span> <span class="n">re</span><span class="o">.</span><span class="n">IGNORECASE</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="strip_gxf_id_prefix">
+<a class="viewcode-back" href="../../../../auto/reference/api/ensembl.vep.common.html#ensembl.vep.common.methods.strip_gxf_id_prefix">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">strip_gxf_id_prefix</span><span class="p">(</span><span class="n">identifier</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return a GFF3/GTF identifier without its feature-type prefix.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        identifier (str): An identifier as written in the file, e.g. ``transcript:ENST00000775241``.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        str: The identifier without a leading ``gene:``, ``transcript:``, ``exon:`` or ``CDS:``</span>
+<span class="sd">        (case-insensitive), e.g. ``ENST00000775241``; any other identifier is returned unchanged.</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="n">_GXF_ID_PREFIX</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="s2">""</span><span class="p">,</span> <span class="n">identifier</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span></div>
 
 
 

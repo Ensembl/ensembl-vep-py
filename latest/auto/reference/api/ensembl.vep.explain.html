@@ -51,7 +51,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://ensembl.github.io/ensembl-vep-py/switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'v0.1.02a1';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'v0.2.0a1';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -66,7 +66,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="" />
-    <meta name="docbuild:last-update" content="Nov 18, 2026"/>
+    <meta name="docbuild:last-update" content="Dec 02, 2026"/>
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -700,8 +700,8 @@ lazily and at most once, so selecting by name costs one pass and selecting nothi
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">ensembl.vep.explain.selection.</span></span><span class="sig-name descname"><span class="pre">FeatureSelector</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">stable_id</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../_modules/ensembl/vep/explain/selection.html#FeatureSelector"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ensembl.vep.explain.selection.FeatureSelector" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
 <p>Feature selector using a stable identifier and optional GFF3 type prefix.</p>
-<p>A GFF3 spells a transcript’s id <code class="docutils literal notranslate"><span class="pre">transcript:ENST00000775241</span></code> and the reader keeps it, while a
-caller naturally types <code class="docutils literal notranslate"><span class="pre">ENST00000775241</span></code>; both name the same feature.</p>
+<p>A GFF3 spells a transcript’s id <code class="docutils literal notranslate"><span class="pre">transcript:ENST00000775241</span></code> and the reader strips the prefix,
+while a caller may type either spelling; both name the same feature.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Variables<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>stable_id</strong> (<em>str</em>) – The stable id the caller typed, either spelling.</p>

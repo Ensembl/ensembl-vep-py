@@ -51,7 +51,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://ensembl.github.io/ensembl-vep-py/switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'v0.1.02a1';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'v0.2.0a1';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -66,7 +66,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="" />
-    <meta name="docbuild:last-update" content="Nov 18, 2026"/>
+    <meta name="docbuild:last-update" content="Dec 02, 2026"/>
   
     
     <script src="../_static/searchtools.js"></script>
@@ -498,31 +498,20 @@
                   
   <section id="download-and-install">
 <h1>Download and install<a class="headerlink" href="#download-and-install" title="Link to this heading">#</a></h1>
-<section id="pre-requisites">
-<h2>Pre-requisites<a class="headerlink" href="#pre-requisites" title="Link to this heading">#</a></h2>
-<p>To install Ensembl VEP from source you need:</p>
-<ul class="simple">
-<li><p>Git;</p></li>
-<li><p><a class="reference external" href="https://docs.astral.sh/uv/">uv</a>;</p></li>
-<li><p>a Rust toolchain, including Cargo.</p></li>
-</ul>
-<p>uv installs Python 3.12 when it is not already available. Rust and Cargo are required because the source distribution includes a native Rust extension.</p>
-</section>
-<section id="docker">
-<h2>Docker<a class="headerlink" href="#docker" title="Link to this heading">#</a></h2>
-<blockquote>
-<div><p><strong><em>NOTE:</em></strong> A Docker image is not available yet. Download and installation instructions will be added here when it is published.</p>
-</div></blockquote>
-</section>
 <section id="pypi">
 <h2>PyPI<a class="headerlink" href="#pypi" title="Link to this heading">#</a></h2>
-<p>Ensembl VEP is published on PyPI as <a class="reference external" href="https://pypi.org/project/ensembl-vep"><code class="docutils literal notranslate"><span class="pre">ensembl-vep</span></code></a> and requires Python 3.12 or later. Install it into a virtual environment with pip:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python3<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>.venv
-<span class="nb">source</span><span class="w"> </span>.venv/bin/activate
-pip<span class="w"> </span>install<span class="w"> </span>ensembl-vep
+<p>Ensembl VEP is published on PyPI as <a class="reference external" href="https://pypi.org/project/ensembl-vep"><code class="docutils literal notranslate"><span class="pre">ensembl-vep</span></code></a> and requires Python 3.12 or later.</p>
+<section id="pipx">
+<h3>pipx<a class="headerlink" href="#pipx" title="Link to this heading">#</a></h3>
+<p>Install using <a class="reference external" href="https://pipx.pypa.io/stable/index.html">pipx</a></p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pipx<span class="w"> </span>install<span class="w"> </span>ensembl-vep
+vep<span class="w"> </span>--help
 </pre></div>
 </div>
-<p>Or, using uv (recommended):</p>
+</section>
+<section id="uv">
+<h3>uv<a class="headerlink" href="#uv" title="Link to this heading">#</a></h3>
+<p>Or, using uv (see <a class="reference internal" href="#install-uv">Install uv</a>):</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>venv
 <span class="nb">source</span><span class="w"> </span>.venv/bin/activate
 uv<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>ensembl-vep
@@ -533,9 +522,43 @@ uv<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </s
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>run<span class="w"> </span>vep<span class="w"> </span>--help
 </pre></div>
 </div>
+<p>When using uv, all commands need to begin with <code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">run</span></code>.</p>
+</section>
+<section id="pip">
+<h3>pip<a class="headerlink" href="#pip" title="Link to this heading">#</a></h3>
+<p>Alternatively, you can install it into a virtual environment with pip:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python3<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>.venv
+<span class="nb">source</span><span class="w"> </span>.venv/bin/activate
+pip<span class="w"> </span>install<span class="w"> </span>ensembl-vep
+vep<span class="w"> </span>--help
+</pre></div>
+</div>
+<p>You will need to activate the virtual environment with <code class="docutils literal notranslate"><span class="pre">source</span> <span class="pre">.venv/bin/activate</span></code> for every new session.</p>
+<p>To install globally with pip.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>ensembl-vep
+vep<span class="w"> </span>--help
+</pre></div>
+</div>
+</section>
+</section>
+<section id="docker">
+<h2>Docker<a class="headerlink" href="#docker" title="Link to this heading">#</a></h2>
+<blockquote>
+<div><p><strong><em>NOTE:</em></strong> A Docker image is not available yet. Download and installation instructions will be added here when it is published.</p>
+</div></blockquote>
 </section>
 <section id="source">
 <h2>Source<a class="headerlink" href="#source" title="Link to this heading">#</a></h2>
+<section id="pre-requisites">
+<h3>Pre-requisites<a class="headerlink" href="#pre-requisites" title="Link to this heading">#</a></h3>
+<p>To install Ensembl VEP from source you need:</p>
+<ul class="simple">
+<li><p>Git;</p></li>
+<li><p><a class="reference external" href="https://docs.astral.sh/uv/">uv</a>;</p></li>
+<li><p>a Rust toolchain, including Cargo.</p></li>
+</ul>
+<p>uv installs Python 3.12 when it is not already available. Rust and Cargo are required because the source distribution includes a native Rust extension.</p>
+</section>
 <section id="install-uv">
 <h3>Install uv<a class="headerlink" href="#install-uv" title="Link to this heading">#</a></h3>
 <p>On macOS and Linux:</p>
@@ -639,10 +662,15 @@ cargo<span class="w"> </span>--version
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pre-requisites">Pre-requisites</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pypi">PyPI</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pipx">pipx</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#uv">uv</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pip">pip</a></li>
+</ul>
+</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#docker">Docker</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pypi">PyPI</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#source">Source</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pre-requisites">Pre-requisites</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#install-uv">Install uv</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#install-rust-and-cargo">Install Rust and Cargo</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#build-and-install-ensembl-vep">Build and install Ensembl VEP</a></li>

@@ -1,30 +1,20 @@
 # Download and install
 
-## Pre-requisites
-
-To install Ensembl VEP from source you need:
-
-- Git;
-- [uv](https://docs.astral.sh/uv/);
-- a Rust toolchain, including Cargo.
-
-uv installs Python 3.12 when it is not already available. Rust and Cargo are required because the source distribution includes a native Rust extension.
-
-## Docker
-
-> **_NOTE:_** A Docker image is not available yet. Download and installation instructions will be added here when it is published.
-
 ## PyPI
 
-Ensembl VEP is published on PyPI as [`ensembl-vep`](https://pypi.org/project/ensembl-vep) and requires Python 3.12 or later. Install it into a virtual environment with pip:
+Ensembl VEP is published on PyPI as [`ensembl-vep`](https://pypi.org/project/ensembl-vep) and requires Python 3.12 or later.
+
+### pipx
+
+Install using [pipx](https://pipx.pypa.io/stable/index.html)
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install ensembl-vep
+pipx install ensembl-vep
+vep --help
 ```
 
-Or, using uv (recommended):
+### uv
+Or, using uv (see [Install uv](#install-uv)):
 
 ```bash
 uv venv
@@ -39,8 +29,41 @@ Check that the command is available:
 ```bash
 uv run vep --help
 ```
+When using uv, all commands need to begin with `uv run`.
+
+### pip
+
+Alternatively, you can install it into a virtual environment with pip:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install ensembl-vep
+vep --help
+```
+You will need to activate the virtual environment with `source .venv/bin/activate` for every new session.
+
+To install globally with pip.
+```bash
+pip install ensembl-vep
+vep --help
+```
+
+## Docker
+
+> **_NOTE:_** A Docker image is not available yet. Download and installation instructions will be added here when it is published.
 
 ## Source
+
+### Pre-requisites
+
+To install Ensembl VEP from source you need:
+
+- Git;
+- [uv](https://docs.astral.sh/uv/);
+- a Rust toolchain, including Cargo.
+
+uv installs Python 3.12 when it is not already available. Rust and Cargo are required because the source distribution includes a native Rust extension.
 
 ### Install uv
 

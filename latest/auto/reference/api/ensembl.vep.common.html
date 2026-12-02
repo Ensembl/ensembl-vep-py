@@ -51,7 +51,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://ensembl.github.io/ensembl-vep-py/switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'v0.1.02a1';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'v0.2.0a1';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -66,7 +66,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="" />
-    <meta name="docbuild:last-update" content="Nov 18, 2026"/>
+    <meta name="docbuild:last-update" content="Dec 02, 2026"/>
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -1681,6 +1681,24 @@ coordinates and the HGVS allele string accordingly.</p>
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="ensembl.vep.common.methods.strip_gxf_id_prefix">
+<span class="sig-prename descclassname"><span class="pre">ensembl.vep.common.methods.</span></span><span class="sig-name descname"><span class="pre">strip_gxf_id_prefix</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">identifier</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../_modules/ensembl/vep/common/methods.html#strip_gxf_id_prefix"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ensembl.vep.common.methods.strip_gxf_id_prefix" title="Link to this definition">#</a></dt>
+<dd><p>Return a GFF3/GTF identifier without its feature-type prefix.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>identifier</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></span>) – An identifier as written in the file, e.g. <code class="docutils literal notranslate"><span class="pre">transcript:ENST00000775241</span></code>.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The identifier without a leading <code class="docutils literal notranslate"><span class="pre">gene:</span></code>, <code class="docutils literal notranslate"><span class="pre">transcript:</span></code>, <code class="docutils literal notranslate"><span class="pre">exon:</span></code> or <code class="docutils literal notranslate"><span class="pre">CDS:</span></code>
+(case-insensitive), e.g. <code class="docutils literal notranslate"><span class="pre">ENST00000775241</span></code>; any other identifier is returned unchanged.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="ensembl.vep.common.methods.trim_sequences">
 <span class="sig-prename descclassname"><span class="pre">ensembl.vep.common.methods.</span></span><span class="sig-name descname"><span class="pre">trim_sequences</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ref</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alt</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">start</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">end</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">empty_to_dash</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">end_first</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">strand</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">Strand.FORWARD</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../_modules/ensembl/vep/common/methods.html#trim_sequences"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ensembl.vep.common.methods.trim_sequences" title="Link to this definition">#</a></dt>
 <dd><p>Trim common sequence from a ref/alt allele pair to give minimal alleles.</p>
@@ -2084,6 +2102,7 @@ only called when a padding base is needed.</p></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ensembl.vep.common.methods.reverse_complement"><code class="docutils literal notranslate"><span class="pre">reverse_complement()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ensembl.vep.common.methods.setup_logging"><code class="docutils literal notranslate"><span class="pre">setup_logging()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ensembl.vep.common.methods.shift_sequence"><code class="docutils literal notranslate"><span class="pre">shift_sequence()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ensembl.vep.common.methods.strip_gxf_id_prefix"><code class="docutils literal notranslate"><span class="pre">strip_gxf_id_prefix()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ensembl.vep.common.methods.trim_sequences"><code class="docutils literal notranslate"><span class="pre">trim_sequences()</span></code></a></li>
 </ul>
 </li>

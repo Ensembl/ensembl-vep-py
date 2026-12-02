@@ -51,7 +51,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://ensembl.github.io/ensembl-vep-py/switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'v0.1.02a1';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'v0.2.0a1';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -66,7 +66,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="" />
-    <meta name="docbuild:last-update" content="Nov 18, 2026"/>
+    <meta name="docbuild:last-update" content="Dec 02, 2026"/>
   
     
     <script src="../_static/searchtools.js"></script>
@@ -269,6 +269,10 @@
     </div>
   
 
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
   
 </div>
 
@@ -494,6 +498,26 @@
                   
   <section id="troubleshooting">
 <h1>Troubleshooting<a class="headerlink" href="#troubleshooting" title="Link to this heading">#</a></h1>
+<section id="problems-install-ensembl-vep">
+<h2>Problems install <code class="docutils literal notranslate"><span class="pre">ensembl-vep</span></code><a class="headerlink" href="#problems-install-ensembl-vep" title="Link to this heading">#</a></h2>
+<section id="using-pip">
+<h3>Using <code class="docutils literal notranslate"><span class="pre">pip</span></code><a class="headerlink" href="#using-pip" title="Link to this heading">#</a></h3>
+<p>If, after installing with <code class="docutils literal notranslate"><span class="pre">pip</span></code>, <code class="docutils literal notranslate"><span class="pre">vep</span> <span class="pre">--help</span></code> produces an error message like this <code class="docutils literal notranslate"><span class="pre">vep:</span> <span class="pre">command</span> <span class="pre">not</span> <span class="pre">found</span></code>, you will need to add the directory containing the <code class="docutils literal notranslate"><span class="pre">vep</span></code> command to your $PATH variable. To find where the <code class="docutils literal notranslate"><span class="pre">ensembl-vep</span></code> package is installed, run:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>show<span class="w"> </span>ensembl-vep
+</pre></div>
+</div>
+<p>The <code class="docutils literal notranslate"><span class="pre">Location:</span></code> line in the output shows where the <code class="docutils literal notranslate"><span class="pre">ensembl-vep</span></code> package is installed.</p>
+<p>To find out where the <code class="docutils literal notranslate"><span class="pre">vep</span></code> command is located, run:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>show<span class="w"> </span>-f<span class="w"> </span>ensembl-vep<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s1">'/vep$'</span>
+</pre></div>
+</div>
+<p>This shows where the <code class="docutils literal notranslate"><span class="pre">vep</span></code> command is located and is relative to the <code class="docutils literal notranslate"><span class="pre">ensembl-vep</span></code> package directory above. For the <code class="docutils literal notranslate"><span class="pre">vep</span></code> command to run, the directory containing <code class="docutils literal notranslate"><span class="pre">vep</span></code> must added to the PATH variable.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">PATH</span><span class="o">=</span><span class="nv">$PATH</span>:&lt;PACKAGE_DIR&gt;/&lt;BIN_DIR&gt;
+</pre></div>
+</div>
+<p>This will only work for the current terminal session. To make the change permenant, add <code class="docutils literal notranslate"><span class="pre">PATH=$PATH:&lt;PACKAGE_DIR&gt;/&lt;BIN_DIR&gt;</span></code> to the appropriate <code class="docutils literal notranslate"><span class="pre">.zshrc</span></code>/<code class="docutils literal notranslate"><span class="pre">.bashrc</span></code> file.</p>
+</section>
+</section>
 </section>
 
 
@@ -530,6 +554,27 @@
             </div>
             
             
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#problems-install-ensembl-vep">Problems install <code class="docutils literal notranslate"><span class="pre">ensembl-vep</span></code></a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#using-pip">Using <code class="docutils literal notranslate"><span class="pre">pip</span></code></a></li>
+</ul>
+</li>
+</ul>
+  </nav></div>
+
+</div></div>
               
             
           </div>
