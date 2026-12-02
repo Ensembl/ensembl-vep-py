@@ -27,10 +27,14 @@ from collections import OrderedDict
 from threading import RLock
 from typing import TYPE_CHECKING, Any, Generic, Protocol, TypeVar, runtime_checkable
 
-from ailist import AIList
 from attrs import define, field, frozen
 
 if TYPE_CHECKING:
+    # ``ailist`` imports pandas and numpy, which take about 0.3 s to load and several seconds the
+    # first time after an install. Keeping it out of runtime imports avoids that cost for commands
+    # that do not build an interval tree such as ``vep -h``.
+    from ailist import AIList
+
     # Both of these packages import ``caches``; keeping their imports out of runtime keeps that
     # one-way, so nothing that holds an interval has to be imported to build one.
     from ensembl.vep.matcher.base import IntervalLike
@@ -102,12 +106,15 @@ class IntervalTree(Generic[FeatureT]):
     """
 
     features: list[FeatureT] = field(factory=list)
-    _intervals: AIList = field(factory=AIList, init=False, repr=False)
+    _intervals: AIList = field(init=False, repr=False)
     _lock: RLock = field(factory=RLock, init=False, repr=False)
 
     def __attrs_post_init__(self) -> None:
         """Index the features supplied at construction."""
 
+        from ailist import AIList  # pylint: disable=import-outside-toplevel
+
+        self._intervals = AIList()
         self._add_features_to_intervals(self.features, start_index=0)
 
     def __getstate__(self) -> dict[str, Any]:
