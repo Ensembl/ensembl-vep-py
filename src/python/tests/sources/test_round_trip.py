@@ -494,10 +494,10 @@ class TestFixedExpectations:
     def test_all_four_transcripts_are_built(self, transcripts_by_id: dict[str, Transcript]) -> None:
         """Nothing is dropped or duplicated."""
         assert set(transcripts_by_id) == {
-            "transcript:TA",
-            "transcript:TB",
-            "transcript:TC",
-            "transcript:TD",
+            "TA",
+            "TB",
+            "TC",
+            "TD",
         }
 
     def test_duplicate_transcript_row_keeps_the_earlier_gene(
@@ -505,15 +505,15 @@ class TestFixedExpectations:
     ) -> None:
         """The second, Parent-less copy of transcript:TA does not clear the gene the first
         copy declared."""
-        transcript = transcripts_by_id["transcript:TA"]
+        transcript = transcripts_by_id["TA"]
 
         assert transcript.gene is not None
-        assert transcript.gene.stable_id == "gene:GA"
+        assert transcript.gene.stable_id == "GA"
         assert transcript.gene.name == "GENE_A"
 
     def test_transcript_with_no_parent_has_no_gene(self, transcripts_by_id: dict[str, Transcript]) -> None:
         """transcript:TB never declares a Parent, so it is built with no gene at all."""
-        transcript = transcripts_by_id["transcript:TB"]
+        transcript = transcripts_by_id["TB"]
 
         assert transcript.gene is None
 
@@ -521,10 +521,10 @@ class TestFixedExpectations:
         self, transcripts_by_id: dict[str, Transcript]
     ) -> None:
         """gene:GC's row comes after transcript:TC's own rows in the file; it is still attached."""
-        transcript = transcripts_by_id["transcript:TC"]
+        transcript = transcripts_by_id["TC"]
 
         assert transcript.gene is not None
-        assert transcript.gene.stable_id == "gene:GC"
+        assert transcript.gene.stable_id == "GC"
         assert transcript.gene.name == "GENE_C"
         assert transcript.gene.biotype == "lncRNA"
 
@@ -539,7 +539,7 @@ class TestFixedExpectations:
         the cDNA and genomic coding boundaries fall out the same way: coding_start = 9400,
         coding_end = 9101, cdna_coding_start = 101, cdna_coding_end = 400.
         """
-        transcript = transcripts_by_id["transcript:TD"]
+        transcript = transcripts_by_id["TD"]
 
         assert (transcript.start, transcript.end, transcript.strand) == (9000, 9500, Strand.REVERSE)
         assert transcript.translation is not None

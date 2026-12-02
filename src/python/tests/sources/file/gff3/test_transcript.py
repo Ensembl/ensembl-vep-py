@@ -248,9 +248,9 @@ class TestGetAllFeatures:
         assert len(transcripts) == 1
         transcript = transcripts[0]
         assert isinstance(transcript, Transcript)
-        assert transcript.stable_id == "transcript:ENST001"
+        assert transcript.stable_id == "ENST001"
         assert transcript.gene is not None
-        assert transcript.gene.stable_id == "gene:ENSG001"
+        assert transcript.gene.stable_id == "ENSG001"
         assert transcript.gene.name == "BRCA1"
         assert transcript.gene.biotype == "protein_coding"
         assert len(transcript.spliced_exons) == 2
@@ -273,7 +273,7 @@ class TestGetAllFeatures:
 
         assert len(transcripts) == 2
         exon_ids = [[exon.stable_id for exon in transcript.spliced_exons] for transcript in transcripts]
-        assert exon_ids == [["exon:ENSE001", "exon:ENSE003"], ["exon:ENSE001", "exon:ENSE002"]]
+        assert exon_ids == [["ENSE001", "ENSE003"], ["ENSE001", "ENSE002"]]
 
     def test_sequence_region_names_come_from_gff_directives(self, tmp_path: Path) -> None:
         """Expose declared query names without scanning feature records."""
@@ -334,7 +334,7 @@ class TestGetAllFeatures:
         transcripts = source.get_all_features()
 
         assert len(transcripts) == 2
-        assert {t.stable_id for t in transcripts} == {"transcript:ENST001", "transcript:ENST002"}
+        assert {t.stable_id for t in transcripts} == {"ENST001", "ENST002"}
 
     def test_transcript_without_cds_has_no_translation(self, tmp_path: Path) -> None:
         """Test that a transcript without a CDS feature has no translation object."""
@@ -465,9 +465,9 @@ class TestIterAllFeatures:
 
         assert len(transcripts) == 1
         transcript = transcripts[0]
-        assert transcript.stable_id == "transcript:ENST001"
+        assert transcript.stable_id == "ENST001"
         assert transcript.gene is not None
-        assert transcript.gene.stable_id == "gene:ENSG001"
+        assert transcript.gene.stable_id == "ENSG001"
         assert transcript.gene.name == "BRCA1"
         assert transcript.gene.biotype == "protein_coding"
         assert len(transcript.spliced_exons) == 2
@@ -490,7 +490,7 @@ class TestIterAllFeatures:
 
         assert len(iterated) == 2
         assert all(isinstance(t, Transcript) for t in iterated)
-        assert {t.stable_id for t in iterated} == {"transcript:ENST001", "transcript:ENST002"}
+        assert {t.stable_id for t in iterated} == {"ENST001", "ENST002"}
 
     def test_gene_grouping_allows_transcripts_before_their_children(self, tmp_path: Path) -> None:
         """Assemble a valid gene block whose transcript declarations precede all exons."""
@@ -510,12 +510,12 @@ class TestIterAllFeatures:
         transcripts = list(source.iter_all_features())
 
         assert [transcript.stable_id for transcript in transcripts] == [
-            "transcript:T1",
-            "transcript:T2",
+            "T1",
+            "T2",
         ]
         assert [transcript.spliced_exons[0].stable_id for transcript in transcripts] == [
-            "exon:E1",
-            "exon:E2",
+            "E1",
+            "E2",
         ]
 
     def test_interval_stream_filters_before_building_transcript_graphs(
@@ -552,7 +552,7 @@ class TestIterAllFeatures:
 
         transcripts = list(source.iter_features_by_regions({"chr2": [(150, 150)]}))
 
-        assert [transcript.stable_id for transcript in transcripts] == ["transcript:ENST002"]
+        assert [transcript.stable_id for transcript in transcripts] == ["ENST002"]
         assert built == ["transcript:ENST002"]
 
 
@@ -571,7 +571,7 @@ class TestGetFeaturesByRegion:
         transcripts = source.get_features_by_region(seq_region_name="chr1", start=1000, end=2000)
 
         assert len(transcripts) == 1
-        assert transcripts[0].stable_id == "transcript:ENST001"
+        assert transcripts[0].stable_id == "ENST001"
         assert len(transcripts[0].spliced_exons) == 1
 
     def test_get_features_by_region_empty_region_returns_empty(
@@ -626,8 +626,8 @@ class TestQueryParserReuse:
         first = source.get_features_by_region(seq_region_name="chr1", start=1000, end=2000)
         second = source.get_features_by_region(seq_region_name="chr1", start=1000, end=2000)
 
-        assert [transcript.stable_id for transcript in first] == ["transcript:ENST001"]
-        assert [transcript.stable_id for transcript in second] == ["transcript:ENST001"]
+        assert [transcript.stable_id for transcript in first] == ["ENST001"]
+        assert [transcript.stable_id for transcript in second] == ["ENST001"]
         assert opened == ["query"]
 
     def test_close_releases_query_parser(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -666,8 +666,8 @@ class TestIterFeaturesByRegion:
 
         transcripts = list(source.iter_features_by_region(seq_region_name="chr2", start=150, end=150))
 
-        assert [transcript.stable_id for transcript in transcripts] == ["transcript:ENST002"]
-        assert [exon.stable_id for exon in transcripts[0].spliced_exons] == ["exon:ENSE002"]
+        assert [transcript.stable_id for transcript in transcripts] == ["ENST002"]
+        assert [exon.stable_id for exon in transcripts[0].spliced_exons] == ["ENSE002"]
 
     def test_iter_features_by_region_without_coordinates_takes_the_whole_region(self, tmp_path: Path) -> None:
         """A region with no bounds means every transcript on it, as ``get_features_by_region`` does."""
@@ -679,7 +679,7 @@ class TestIterFeaturesByRegion:
 
         transcripts = list(source.iter_features_by_region("chr1"))
 
-        assert [transcript.stable_id for transcript in transcripts] == ["transcript:ENST001"]
+        assert [transcript.stable_id for transcript in transcripts] == ["ENST001"]
 
     def test_iter_features_by_region_on_another_region_yields_nothing(self, tmp_path: Path) -> None:
         """A region the file does not carry yields nothing rather than everything."""
@@ -736,7 +736,7 @@ NC_000001.11\tensembl\tCDS\t1100\t4900\t.\t+\t0\tID=cds:ENSP001;Parent=transcrip
         )
 
         (transcript,) = list(source.iter_features_by_region(seq_region_name="chr1", start=2000, end=4000))
-        assert transcript.stable_id == "transcript:ENST001"
+        assert transcript.stable_id == "ENST001"
 
 
 class TestContextManager:

@@ -38,6 +38,7 @@ from attrs import define, field
 
 from ensembl.vep.buffer import FixedSizeInputBuffer
 from ensembl.vep.common.constants import EMPTY_ALLELE
+from ensembl.vep.common.methods import strip_gxf_id_prefix
 from ensembl.vep.config import Config
 from ensembl.vep.corpus.base import Corpus
 from ensembl.vep.corpus.registry import build_corpus
@@ -194,8 +195,8 @@ class VariantSelector:
 class FeatureSelector:
     """Feature selector using a stable identifier and optional GFF3 type prefix.
 
-    A GFF3 spells a transcript's id ``transcript:ENST00000775241`` and the reader keeps it, while a
-    caller naturally types ``ENST00000775241``; both name the same feature.
+    A GFF3 spells a transcript's id ``transcript:ENST00000775241`` and the reader strips the prefix,
+    while a caller may type either spelling; both name the same feature.
 
     Attributes:
         stable_id (str): The stable id the caller typed, either spelling.
@@ -225,7 +226,7 @@ class FeatureSelector:
 
         A prefix match is not a match: the id after the prefix has to be the same one.
         """
-        return self.stable_id in (feature.stable_id, feature.stable_id.split(":", 1)[-1])
+        return strip_gxf_id_prefix(self.stable_id) == strip_gxf_id_prefix(feature.stable_id)
 
 
 @define(kw_only=True, auto_attribs=True)

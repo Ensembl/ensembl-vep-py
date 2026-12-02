@@ -448,6 +448,25 @@ def format_coords(start: int | None, end: int | None) -> str:
     return f"{start}-{end}"
 
 
+# The feature-type prefix Ensembl GFF3 puts on its IDs (``ID=transcript:ENST...``). VEP strips
+# ``gene:``/``transcript:`` from the IDs it reports (``BaseGXF::_create_transcript``); ``exon:`` and
+# ``CDS:`` are stripped too, since they reach the exon and translation stable IDs the same way.
+_GXF_ID_PREFIX = re.compile(r"^(?:gene|transcript|exon|cds):", re.IGNORECASE)
+
+
+def strip_gxf_id_prefix(identifier: str) -> str:
+    """Return a GFF3/GTF identifier without its feature-type prefix.
+
+    Args:
+        identifier (str): An identifier as written in the file, e.g. ``transcript:ENST00000775241``.
+
+    Returns:
+        str: The identifier without a leading ``gene:``, ``transcript:``, ``exon:`` or ``CDS:``
+        (case-insensitive), e.g. ``ENST00000775241``; any other identifier is returned unchanged.
+    """
+    return _GXF_ID_PREFIX.sub("", identifier, count=1)
+
+
 def infer_variant_so_term(allele_string: str, ref_correct: bool = False) -> ClassSOTerm | None:
     """
     Return the SO term for the class of the variation.

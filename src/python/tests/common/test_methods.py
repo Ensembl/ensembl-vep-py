@@ -32,6 +32,7 @@ from ensembl.vep.common import (
     resets_attrs,
     reverse_complement,
     shift_sequence,
+    strip_gxf_id_prefix,
     trim_sequences,
 )
 
@@ -742,3 +743,33 @@ class TestReverseComplement:
 
         assert reverse_complement("ACGTN") == "NACGT"
         assert reverse_complement("acgtn") == "nacgt"
+
+
+class TestStripGxfIdPrefix:
+    """Tests for strip_gxf_id_prefix."""
+
+    @pytest.mark.parametrize(
+        ("identifier", "expected"),
+        [
+            ("transcript:ENST00000775241", "ENST00000775241"),
+            ("gene:ENSG00000139618", "ENSG00000139618"),
+            ("exon:ENSE00001184784", "ENSE00001184784"),
+            ("CDS:ENSP00000369497", "ENSP00000369497"),
+            ("Transcript:ENST001", "ENST001"),
+        ],
+    )
+    def test_strips_a_feature_type_prefix(self, identifier: str, expected: str) -> None:
+        """Strip a leading GFF3 feature-type prefix, whatever its case."""
+        assert strip_gxf_id_prefix(identifier) == expected
+
+    @pytest.mark.parametrize(
+        "identifier",
+        ["ENST00000775241", "", "rna-NM_000059.4", "chr1:100-200", "transcript", "x:transcript:ENST001"],
+    )
+    def test_leaves_other_identifiers_alone(self, identifier: str) -> None:
+        """Only a known prefix at the very start is stripped; anything else is returned unchanged."""
+        assert strip_gxf_id_prefix(identifier) == identifier
+
+    def test_strips_only_one_prefix(self) -> None:
+        """A second prefix is part of the id itself and is kept."""
+        assert strip_gxf_id_prefix("transcript:gene:X") == "gene:X"

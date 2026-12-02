@@ -46,6 +46,7 @@ from ensembl.vep.common import (
     Strand,
     format_region_string,
     parse_region_string,
+    strip_gxf_id_prefix,
 )
 from ensembl.vep.models.genic import Exon, Gene, Transcript, Translation
 from ensembl.vep.models.sequence import CoordSystem, Slice
@@ -413,14 +414,17 @@ class GXFTranscriptSource(FileFeatureSource[P, GXFRecord, Transcript], ABC, Gene
             self._disable_pool_for_duplicate_id(resurfaced_id)
             return self._build_candidates(seq_region_name, candidates)
 
-        built = self._build_transcripts(
-            complete_records, gene_records={}, gene_cache={}, candidate_ids=missing
-        )
+        # We cannot call _build_transcripts here because we need the raw record id.
+        # The pool is keyed by the raw record id, not ``stable_id`` as stable_id has
+        # its type prefix stripped, and the candidates and pool lookups above use the
+        # raw record id.
+        groups = self._group_records(complete_records, candidate_ids=missing)
+        built = self._groups_to_features_with_context(groups, gene_records={}, gene_cache={})
         built_by_id: dict[str, Transcript] = {}
-        for transcript in built:
-            built_by_id[transcript.stable_id] = transcript
+        for group, transcript in zip(groups, built, strict=True):
+            built_by_id[group.transcript_id] = transcript
             pool.put(
-                (seq_region_name, transcript.stable_id, transcript.start, transcript.end),
+                (seq_region_name, group.transcript_id, transcript.start, transcript.end),
                 transcript,
             )
 
@@ -877,7 +881,7 @@ class GXFTranscriptSource(FileFeatureSource[P, GXFRecord, Transcript], ABC, Gene
         genomic_slice = self.slice_cache.get_slice(seq_region_name, self.sequence_source)
 
         transcript = Transcript(
-            stable_id=group.transcript_id,
+            stable_id=strip_gxf_id_prefix(group.transcript_id),
             start=transcript_record.start,
             end=transcript_record.end,
             strand=strand,
@@ -933,7 +937,7 @@ class GXFTranscriptSource(FileFeatureSource[P, GXFRecord, Transcript], ABC, Gene
         ordered_cds_records = sorted(cds_records, key=lambda record: record.start, reverse=reverse)
         exons: list[Exon] = []
         for exon_record in sorted(exon_records, key=lambda record: record.start, reverse=reverse):
-            stable_id = self.get_record_id(exon_record) or ""
+            stable_id = strip_gxf_id_prefix(self.get_record_id(exon_record) or "")
             exon = Exon(
                 stable_id=stable_id,
                 start=exon_record.start,
@@ -987,7 +991,7 @@ class GXFTranscriptSource(FileFeatureSource[P, GXFRecord, Transcript], ABC, Gene
         else:
             start = transcript.end - cds_end + 1
             end = transcript.end - cds_start + 1
-        stable_id = (
+        stable_id = strip_gxf_id_prefix(
             self._first_attr(cds_records[0], "protein_id") or self._first_attr(cds_records[0], "ID") or ""
         )
         return Translation(start=start, end=end, stable_id=stable_id)
@@ -1003,7 +1007,7 @@ class GXFTranscriptSource(FileFeatureSource[P, GXFRecord, Transcript], ABC, Gene
         """
 
         strand = STRAND_SYMBOL_TO_ENUM.get(gene_record.strand_symbol, Strand.UNKNOWN)
-        stable_id = self.get_record_id(gene_record) or ""
+        stable_id = strip_gxf_id_prefix(self.get_record_id(gene_record) or "")
         seq_region_name = gene_record.seqid
         if self.reference_region_resolver is not None:
             seq_region_name = self.reference_region_resolver.resolve(seq_region_name)

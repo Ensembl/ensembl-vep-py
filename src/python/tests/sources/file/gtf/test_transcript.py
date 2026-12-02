@@ -228,9 +228,9 @@ class TestGetAllFeatures:
         assert len(transcripts) == 1
         transcript = transcripts[0]
         assert isinstance(transcript, Transcript)
-        assert transcript.stable_id == "transcript:1"
+        assert transcript.stable_id == "1"
         assert transcript.gene is not None
-        assert transcript.gene.stable_id == "gene:1"
+        assert transcript.gene.stable_id == "1"
         assert transcript.gene.name == "BRCA1"
         assert transcript.gene.biotype == "protein_coding"
         assert len(transcript.spliced_exons) == 2
@@ -252,7 +252,7 @@ class TestGetAllFeatures:
         transcripts = source.get_all_features()
 
         assert len(transcripts) == 2
-        assert {t.stable_id for t in transcripts} == {"transcript:1", "transcript:2"}
+        assert {t.stable_id for t in transcripts} == {"1", "2"}
 
     def test_transcript_without_cds_has_no_translation(self, tmp_path: Path) -> None:
         """Test that a transcript without a CDS feature has no translation object."""
@@ -347,9 +347,9 @@ class TestIterAllFeatures:
 
         assert len(transcripts) == 1
         transcript = transcripts[0]
-        assert transcript.stable_id == "transcript:1"
+        assert transcript.stable_id == "1"
         assert transcript.gene is not None
-        assert transcript.gene.stable_id == "gene:1"
+        assert transcript.gene.stable_id == "1"
         assert transcript.gene.name == "BRCA1"
         assert transcript.gene.biotype == "protein_coding"
         assert len(transcript.spliced_exons) == 2
@@ -372,7 +372,7 @@ class TestIterAllFeatures:
 
         assert len(iterated) == 2
         assert all(isinstance(t, Transcript) for t in iterated)
-        assert {t.stable_id for t in iterated} == {"transcript:1", "transcript:2"}
+        assert {t.stable_id for t in iterated} == {"1", "2"}
 
 
 class TestGetFeaturesByRegion:
@@ -390,7 +390,7 @@ class TestGetFeaturesByRegion:
         transcripts = source.get_features_by_region(seq_region_name="chr1", start=1000, end=2000)
 
         assert len(transcripts) == 1
-        assert transcripts[0].stable_id == "transcript:1"
+        assert transcripts[0].stable_id == "1"
         assert len(transcripts[0].spliced_exons) == 1
 
     def test_get_features_by_region_empty_region_returns_empty(
@@ -420,7 +420,7 @@ class TestIterFeaturesByRegion:
 
         transcripts = list(source.iter_features_by_region(seq_region_name="chr1", start=7000, end=7000))
 
-        assert [transcript.stable_id for transcript in transcripts] == ["transcript:2"]
+        assert [transcript.stable_id for transcript in transcripts] == ["2"]
         assert [(exon.start, exon.end) for exon in transcripts[0].spliced_exons] == [
             (6000, 8000),
             (2000, 3000),
